@@ -1,0 +1,21 @@
+{
+  "name": "huyou-campus-search",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted campus search with traceable sources and optional user-configured AI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Momu02/huyou-campus-search.git"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test",
+    "check": "node --check server.mjs && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

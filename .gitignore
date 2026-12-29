@@ -1,0 +1,26 @@
+# Private configuration and runtime files
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.md
+*.log
+*.tmp
+data/*
+!data/knowledge.json
+!data/knowledge.example.json
+
+# Generated files, debugging captures and local tools
+node_modules/
+coverage/
+artifacts/
+dist/
+.cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.pem
+*.key
+id_rsa*
+id_ed25519*

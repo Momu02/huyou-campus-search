@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4317"
+    ports:
+      - "127.0.0.1:4317:4317"
+    volumes:
+      - ./data/knowledge.json:/app/data/knowledge.json:ro
+    security_opt:
+      - no-new-privileges:true

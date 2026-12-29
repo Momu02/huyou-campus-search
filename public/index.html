@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f1ea" />
+  <meta name="description" content="搜索校园问题，直接查看答案与原始来源。" />
+  <title>校内 · 把校园问题，问个明白</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="校内首页"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 10h6a5 5 0 0 1 5 5v12a7 7 0 0 0-5-3H9V10Zm18 0h-3a4 4 0 0 0-4 4v13a7 7 0 0 1 5-3h2V10Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/></svg><span>校内</span><span class="brand-caption">校园研究手记</span></a>
+      <div class="header-tools"><span id="environmentStatus" class="local-status" hidden>校园搜索</span><button id="settingsButton" class="plain-button settings-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg>说明</button></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="homeIntro" class="hero">
+      <div class="hero-text"><p class="eyebrow"><span></span>你的校园研究助手</p><h1>校园里的疑问，<br /><em>问个明白。</em></h1><p class="hero-copy">换个说法，也能找到相关线索。<br />原始出处，一起呈现。</p></div>
+      <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 460 330" fill="none"><circle cx="253" cy="162" r="124" fill="#e5e8fa"/><circle cx="253" cy="162" r="149" stroke="#c2c6d9" stroke-dasharray="3 8"/><path d="m105 269 246-4M333 66l19-19m-5 24 17-5M92 133l-15-6" stroke="#2747e8" stroke-width="2"/><g transform="rotate(10 264 170)"><rect x="174" y="54" width="192" height="239" rx="5" fill="#d8d5cd"/><rect x="167" y="47" width="192" height="239" rx="5" fill="#fffefa" stroke="#17202d" stroke-width="1.5"/><path d="M190 82h143M190 95h86M190 231h142M190 244h107M190 257h126" stroke="#a0a3aa" stroke-width="2"/><path d="m200 159 63-38 63 38H200Z" fill="#2747e8"/><path d="M204 164h118m-108 4v45m25-45v45m25-45v45m25-45v45m25-45v45M201 216h126" stroke="#2747e8" stroke-width="5"/><circle cx="263" cy="145" r="7" fill="#fffefa"/></g><g transform="rotate(-12 130 219)"><rect x="53" y="184" width="158" height="94" rx="5" fill="#2747e8"/><path d="M73 207h59m-59 15h111m-111 15h92m-92 15h44" stroke="#fffefa" stroke-opacity=".8" stroke-width="3"/><circle cx="179" cy="207" r="8" stroke="#fffefa" stroke-width="2"/><path d="m185 213 6 6" stroke="#fffefa" stroke-width="2"/></g><path d="M379 200v28m-14-14h28M118 69v16m-8-8h16" stroke="#2747e8" stroke-width="2"/><circle cx="101" cy="159" r="5" fill="#17202d"/></svg></div>
+    </section>
+
+    <section class="search-panel" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">搜索校园问题</h2>
+      <div id="demoBanner" class="demo-banner" hidden>
+        <span><strong>示例模式</strong> · 内容为虚构</span>
+        <button id="exitDemo" class="plain-button" type="button">退出示例</button>
+      </div>
+      <form id="searchForm" class="search-form">
+        <div class="search-context">
+          <label class="field field-school">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-6 9 6M5 10h14M6 11v8m6-8v8m6-8v8M3 20h18"/></svg><span class="sr-only">学校</span></span>
+            <input id="school" name="school" type="search" placeholder="学校全称" maxlength="80" autocomplete="off" required />
+          </label>
+          <div class="search-mode-row" role="group" aria-label="检索方式">
+            <div class="search-modes">
+              <label><input id="keywordMode" type="radio" name="searchMode" value="keyword" checked /><span>模糊搜索</span></label>
+              <label><input id="aiEnabled" type="radio" name="searchMode" value="research" /><span><b aria-hidden="true">✦</b> AI 研究</span></label>
+            </div>
+            <button id="configureAi" class="plain-button" type="button" hidden><span id="aiStatus">检查 AI 配置中</span><span aria-hidden="true"> ↗</span></button>
+          </div>
+        </div>
+        <div class="search-fields">
+          <label class="field field-query">
+            <span class="sr-only">想了解什么</span>
+            <input id="query" name="q" type="search" placeholder="例如：近代史选哪个老师，考核有什么区别？" maxlength="500" autocomplete="off" required />
+          </label>
+          <button id="searchButton" class="button button-primary" type="submit"><span>搜索</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="search-notes"><p id="modeDescription" class="mode-description">换个说法，查找相关内容与原始出处。</p><p id="aiPrivacy" class="ai-privacy" hidden>问题和相关内容将发送至已配置的 AI 服务。</p></div>
+        <label id="aiConsentRow" class="ai-consent" hidden><input id="aiConsent" type="checkbox" /><span>我同意将本次问题和相关检索材料发送至所配置的 AI 服务，已了解<a href="/about.html#ai-privacy" target="_blank" rel="noopener">数据处理说明</a>。</span></label>
+        <details id="searchOptions" class="search-options">
+          <summary>筛选与记录</summary>
+          <div class="search-options-content">
+            <label class="field field-type">
+              <span>内容范围</span>
+              <select id="searchType" name="type">
+                <option value="8">全部内容</option>
+                <option value="2">动态</option>
+                <option value="4">集市</option>
+                <option value="5">组局</option>
+                <option value="6">评分</option>
+                <option value="7">招人</option>
+              </select>
+            </label>
+            <div id="recentSection" class="recent-searches" hidden>
+              <span>最近搜索</span>
+              <div id="recentList"></div>
+              <button id="clearRecent" class="plain-button" type="button" aria-label="清空最近搜索">清空</button>
+            </div>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <section id="landing" class="landing" aria-label="常搜问题">
+      <div class="landing-heading"><h2>从一个好问题开始</h2><button id="demoButton" class="text-button" type="button">体验示例 <span aria-hidden="true">↗</span></button></div>
+      <div class="quick-words">
+        <button type="button" data-word="近代史选哪个老师，考核有什么区别？"><span class="prompt-category">01 / 课程与选课</span><span class="prompt-title">近代史选哪个老师？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-word="图书馆几点闭馆？周末开放吗？"><span class="prompt-category">02 / 场馆与服务</span><span class="prompt-title">图书馆几点闭馆？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-word="校园网怎么连接？"><span class="prompt-category">03 / 校园生活</span><span class="prompt-title">校园网怎么连接？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section id="message" class="message" hidden role="status" aria-live="polite"></section>
+    <section id="loadingSection" class="loading-section" hidden aria-label="正在整理搜索结果" aria-live="polite">
+      <div class="loading-head"><span class="spinner"></span><span id="loadingText">正在搜索…</span></div>
+      <div class="skeleton-grid"><div class="skeleton-card"><i></i><i></i><i></i></div></div>
+    </section>
+
+    <section id="researchSection" class="research-section" hidden aria-label="AI 检索过程">
+      <details id="researchProcess" open>
+        <summary><span id="researchStage">正在理解问题</span><span id="researchProgress" class="research-progress"></span></summary>
+        <div class="research-process-content">
+          <ol id="researchSteps" class="research-steps" aria-label="分析步骤">
+            <li data-stage="planning">理解与规划</li><li data-stage="searching">查找相关内容</li><li data-stage="analyzing">综合分析</li>
+          </ol>
+          <p id="researchIntent" class="research-intent"></p>
+          <div id="researchQueries" class="research-query-list"></div>
+          <p id="researchScope" class="research-scope"></p>
+        </div>
+      </details>
+      <button id="cancelResearch" class="plain-button" type="button">停止分析</button>
+      <button id="retryResearch" class="plain-button" type="button" hidden>重试分析</button>
+    </section>
+
+    <section id="circlePicker" class="circle-picker" hidden aria-labelledby="circle-picker-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="circle-picker-title">选择校园圈</h2>
+          <p class="section-copy">找到多个匹配项，选择后继续搜索。</p>
+        </div>
+      </div>
+      <div id="circleOptions" class="circle-options"></div>
+    </section>
+
+    <section id="resultSection" class="results" hidden aria-labelledby="result-title">
+      <div class="section-heading result-heading">
+        <div>
+          <span id="resultEyebrow" hidden></span>
+          <h2 id="result-title">搜索结果</h2>
+          <p id="resultMeta" class="result-meta"></p>
+        </div>
+        <a id="circleLink" class="text-link" href="#" target="_blank" rel="noopener noreferrer" hidden>打开校园圈</a>
+      </div>
+
+      <article id="answerCard" class="answer-card" aria-labelledby="answer-title">
+        <div class="answer-top">
+          <div class="answer-label">
+            <h3 id="answer-title">搜索答案</h3>
+            <span id="answerMode" class="mode-badge">社区摘录</span>
+            <span id="assessmentLevel" class="assessment-level">待确认</span>
+          </div>
+          <button id="copyAnswer" class="plain-button" type="button">复制答案</button>
+        </div>
+        <div id="aiProgress" class="ai-progress" hidden><span class="spinner"></span>AI 正在整理答案…</div>
+        <p id="answerCoverage" class="answer-coverage"></p>
+        <div id="answerSummary" class="answer-summary"></div>
+        <div id="answerLeadMeta" class="answer-lead-meta"></div>
+        <ol id="answerPoints" class="answer-points"></ol>
+        <div id="researchComparisons" class="research-comparisons" hidden></div>
+        <details id="researchUncertainty" class="research-uncertainty" hidden>
+          <summary id="researchUncertaintyTitle">分歧与资料缺口</summary>
+          <div id="researchConflicts"></div>
+          <div id="researchGaps"></div>
+        </details>
+        <div id="researchFollowUps" class="research-follow-ups" hidden></div>
+
+        <details id="assessmentCard" class="assessment-card">
+          <summary id="assessment-title">来源说明</summary>
+          <div class="assessment-content">
+            <div id="evidenceCounts" class="evidence-counts"></div>
+            <ul id="assessmentReasons" class="assessment-reasons"></ul>
+            <div id="answerCaveats" class="answer-caveats"></div>
+            <p id="answerFooter" class="answer-foot">根据本次检索的内容整理，请结合来源判断。</p>
+          </div>
+        </details>
+      </article>
+
+      <div id="loadMoreSection" class="load-more-section">
+        <div class="load-more-actions">
+          <button id="loadMore" class="button button-secondary" type="button">加载更多结果</button>
+          <span id="loadMoreNote">每次加载下一页</span>
+        </div>
+        <p id="loadMoreStatus" class="load-more-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <details id="sourcesPanel" class="sources-panel">
+        <summary><span id="sourcesLabel">查看原帖</span> <span id="sourceCount" class="count-badge">0</span></summary>
+        <div class="sources-content">
+          <p id="matchingDescription" class="sources-intro" hidden></p>
+          <nav id="resultTabs" class="result-tabs" aria-label="结果分类"></nav>
+          <div id="resultList" class="result-list"></div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-copy">
+        <span class="footer-motto">校园信息，循据而行。</span>
+        <p class="footer-boundary">独立开源项目 · 社区内容可能含个人信息，请勿批量收集或传播。</p>
+      </div>
+      <div class="footer-links"><a href="/about.html" class="text-link">使用与隐私</a><button id="footerSettings" class="plain-button" type="button">数据与说明</button></div>
+    </footer>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading">
+      <h2 id="settings-title">设置</h2>
+      <button id="closeSettings" class="close-button" type="button" aria-label="关闭设置">×</button>
+    </div>
+    <div class="dialog-content">
+      <section id="aiSettingsSection" class="ai-settings-section" aria-labelledby="ai-settings-title" hidden>
+        <h3 id="ai-settings-title">AI 服务</h3>
+        <p id="configDescription">正在读取配置…</p>
+        <p id="aiManagedNote" class="field-help" hidden>当前服务由部署者管理 AI 配置。此页面只展示服务状态；如需配置自己的 AI，可在本机运行本项目。</p>
+        <form id="aiSettingsForm" class="ai-settings-form">
+          <fieldset id="aiSettingsFields" disabled>
+            <label class="field">
+              <span>服务类型</span>
+              <select id="aiProvider" name="provider">
+                <option value="off">关闭 AI</option>
+                <option value="groq">Groq</option>
+                <option value="ollama">Ollama</option>
+                <option value="custom">自定义 · OpenAI 兼容</option>
+              </select>
+            </label>
+            <div id="aiServiceFields" class="ai-service-fields" hidden>
+              <label class="field">
+                <span>接口地址</span>
+                <input id="aiEndpoint" name="endpoint" type="url" placeholder="https://example.com/v1/chat/completions" maxlength="2048" spellcheck="false" autocomplete="off" />
+              </label>
+              <p id="aiProviderHint" class="field-help"></p>
+              <div class="ai-settings-grid">
+                <label class="field">
+                  <span>模型</span>
+                  <input id="aiModel" name="model" type="text" placeholder="模型名称" maxlength="160" spellcheck="false" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>超时（秒）</span>
+                  <input id="aiTimeout" name="timeout" type="number" min="1" max="180" step="1" value="25" inputmode="numeric" />
+                </label>
+              </div>
+              <label class="field">
+                <span>API 密钥 <small>可选</small></span>
+                <input id="aiApiKey" name="apiKey" type="password" placeholder="填写服务密钥" maxlength="4096" autocomplete="new-password" spellcheck="false" />
+              </label>
+              <label id="aiClearKeyLabel" class="clear-key-label" hidden><input id="aiClearKey" type="checkbox" />清除已保存的密钥</label>
+              <p id="aiCredentialsNote" class="field-help">密钥与请求头保存在本地服务端，浏览器不会读取已保存的值。</p>
+              <details id="aiHeadersDetails" class="ai-headers-details">
+                <summary>自定义请求头 <span id="aiHeaderCount"></span></summary>
+                <div id="aiHeaderRows" class="ai-header-rows"></div>
+                <button id="addAiHeader" class="plain-button" type="button">＋ 添加请求头</button>
+                <p class="field-help">名称与值分别填写，例如 X-API-Key。已保存的值留空即可保留。</p>
+              </details>
+            </div>
+            <div class="ai-settings-actions">
+              <button id="saveAiSettings" class="button button-primary" type="submit">保存配置</button>
+              <button id="testAiSettings" class="button button-secondary" type="button">测试连接</button>
+            </div>
+          </fieldset>
+        </form>
+        <p id="aiSettingsStatus" class="ai-settings-status" role="status" aria-live="polite"></p>
+        <button id="retryAiSettings" class="plain-button" type="button" hidden>重新读取配置</button>
+      </section>
+      <details class="data-details">
+        <summary>答案来源与 AI 使用说明</summary>
+        <p>检索已配置来源的校园圈和本地资料。学校覆盖取决于来源中是否存在对应校园圈。社区分享仅供参考，办事规定请以学校最新通知为准。</p>
+        <p id="knowledgeDescription"></p>
+        <p id="aiUsageDescription">保存后立即生效。AI 检索与分析会先规划相关检索词，查找多个方向的内容，再根据来源分析；问题和相关内容会发送至所配置的服务。AI 不可用时会提示重试，也可手动切换关键词搜索。</p>
+      </details>
+      <details class="data-details">
+        <summary>隐私与使用边界</summary>
+        <p>这是独立开源项目，与狐友官方无隶属关系。搜索结果可能包含昵称、发言、评论与图片，公开可见不代表没有个人信息。请勿用于搜集他人隐私、跟踪个人或批量导出。</p>
+        <p>启用 AI 后，问题和检索材料会交给所配置的模型服务。不要输入手机号、证件号等个人敏感信息。<a href="/about.html">查看完整使用说明</a>。</p>
+      </details>
+      <details class="data-details">
+        <summary>搜索记录与示例</summary>
+        <p>最近 6 次搜索保存在当前浏览器，可在搜索选项中清空。示例内容为虚构。</p>
+      </details>
+    </div>
+    <div class="dialog-footer"><button id="settingsDone" class="button button-primary" type="button">完成</button></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+  
+  
+</body>
+</html>

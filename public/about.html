@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f1ea" />
+  <meta name="description" content="校内开源版的使用方法、来源限制和隐私说明。" />
+  <title>使用与隐私 · 校内</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="/" aria-label="返回校内首页">校内<span class="brand-caption">开源校园搜索</span></a><a href="/" class="text-link">返回搜索 ↗</a></div></header>
+  <main class="shell about-main">
+    <p class="eyebrow">把来源看清，把问题问明</p>
+    <h1>使用与隐私</h1>
+    <p class="about-lead">这是可自行部署的校园信息检索工具。无需账户即可搜索，AI 分析按需启用。</p>
+
+    <section aria-labelledby="using-title">
+      <h2 id="using-title">怎样开始</h2>
+      <ol>
+        <li>填写学校全称，输入课程、老师、场馆或服务等主题；有多个校园圈时，选择对应的圈子。</li>
+        <li>使用「模糊搜索」查找相关原帖。它会匹配相关说法，并优先保留与具体主题相符的内容。</li>
+        <li>如果已配置模型，可选择「AI 研究」。确认数据处理说明后，AI 会规划检索、比较来源并给出带出处的回答。</li>
+        <li>展开「查看原帖」核对具体陈述、时间与评论图片。搜索片段未覆盖的回复，仍需在原平台查看。</li>
+      </ol>
+      <p>首次运行可体验虚构示例。真实搜索需要部署者先配置合法可用的上游搜索源；学校覆盖取决于来源中实际存在的校园圈，无法保证覆盖所有学校。</p>
+    </section>
+
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">内容从哪里来</h2>
+      <p>内容来自已配置的校园圈搜索源和本地知识库。本项目是独立开源工具，与狐友及学校没有隶属或授权背书关系；接口位于平台域名下，并不能证明它是获准供第三方长期公开调用的开放接口。</p>
+      <p>社区分享可能过时、片面或互相矛盾。来源评分表示相关性、陈述直接程度、时间等线索，不是事实认证。选课安排、办事规定等以学校最新正式通知为准。</p>
+      <p>评论中的图片会作为可查看的线索保留；没有文字识别结果时，不代表 AI 已经读懂图片。不要把「没检索到答案」理解为原帖一定没有答案。</p>
+    </section>
+
+    <section id="ai-privacy" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">会处理哪些数据</h2>
+      <p>查询中的学校和关键词会发送给所配置的搜索源。结果可能含昵称、头像地址、发言、评论、图片，以及用户在内容中自行公开的联系方式等个人信息。公开可见不等于不涉及隐私，也不等于可以任意再利用。</p>
+      <p>启用 AI 后，问题和选取的相关检索材料会发送至所配置的模型服务。界面会要求你主动勾选同意；是否保留请求、用于训练及存储位置等取决于模型服务商的条款。请避免输入手机号、证件号、住址等敏感信息。</p>
+      <p>项目会减少不必要的个人字段并进行基础文本脱敏，但不能保证完全匿名。来源中的图片、截图、上下文也可能透露身份。查看图片或打开原帖时，你的浏览器会直接访问相应网站，对方可能获得 IP 等通常的访问数据。</p>
+      <p>最近 6 次搜索仅保存在当前浏览器，可在「筛选与记录」中清空。搜索缓存与任务资料用于短期检索；部署者仍应妥善设置服务、反向代理和模型提供方的日志策略。</p>
+    </section>
+
+    <section aria-labelledby="config-title">
+      <h2 id="config-title">怎样配置 AI</h2>
+      <p>直接在本机运行并通过回环地址访问时，可在设置中填写接口地址、模型、API 密钥和自定义请求头。已保存的密钥不会回传到浏览器，配置文件应由你自行保管。</p>
+      <p>公共部署由部署者在服务端设置 AI 环境变量，访客只能查看安全的服务状态。网页不能修改全站密钥或临时请求任意接口。要使用自己的模型，可以在个人电脑上运行本项目。</p>
+      <p>开源版不包含账户、会员或收款功能。模型提供方可能另行收取 API 调用费用，请自行查看其计费和使用条款。</p>
+    </section>
+
+    <section aria-labelledby="boundary-title">
+      <h2 id="boundary-title">请合理使用</h2>
+      <p>请仅在有权访问的范围内使用来源，遵守平台条款和适用法律。不要批量收集、画像、追踪他人，或传播含个人敏感信息的内容；不要尝试读取私信、非公开内容或绕过访问限制。</p>
+      <p>如发现来源含不当内容，优先在原平台反馈；部署者应提供自己的联系与删除处理渠道。开源项目的说明不替代任何主体依法应承担的责任。</p>
+    </section>
+  </main>
+</body>
+</html>

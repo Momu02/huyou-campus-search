@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!server.mjs
+!lib/
+!lib/**
+!public/
+!public/**
+!data/
+!data/knowledge.json
+!data/knowledge.example.json
