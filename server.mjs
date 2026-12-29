@@ -821,7 +821,7 @@ async function handleApi(req, res, url) {
       sendJson(res, 400, { error: "请填写搜索关键词" });
       return;
     }
-    if (query.length > 100) {
+    if (query.length > 500) {
       sendJson(res, 400, { error: "关键词过长" });
       return;
     }

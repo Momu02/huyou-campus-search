@@ -55,3 +55,7 @@ docker compose up -d --build
 ## CI
 
 GitHub Actions 在 Node.js 22、24 下运行语法检查与测试。工作流不会部署到任何服务器，也不需要部署密钥。自行增加部署流程前，请确认镜像、日志与工件都不会包含 `.env` 或实际检索数据。
+
+## HTTPS 代理来源校验
+
+使用可信的 1Panel 或 Nginx HTTPS 反向代理时，在 `.env` 设置 `TRUST_PROXY=true`，让代理保留原始 `Host` 并传递 `X-Forwarded-Proto: https`，然后重建容器。后端端口应保持仅绑定本机，避免外部请求伪造代理信息。未正确传递时，页面提交会返回 403。

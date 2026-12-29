@@ -1,0 +1,13 @@
+[
+  {
+    "id": "example-library-guide",
+    "school": "示例大学",
+    "keywords": ["图书馆", "开放时间", "闭馆"],
+    "question": "怎样确认图书馆开放时间？",
+    "answer": "【虚构示例】请查看所在校区图书馆的当日通知；考试周、节假日安排可能调整。此内容仅演示资料格式，不代表真实学校安排。",
+    "url": "https://example.org/library/notice",
+    "updatedAt": "2026-12-29",
+    "reviewedAt": "2026-12-29",
+    "category": "学习服务"
+  }
+]

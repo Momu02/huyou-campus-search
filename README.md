@@ -73,6 +73,8 @@ docker compose up -d --build
 
 默认只开放服务器本机 **127.0.0.1:4317**。可以在 1Panel 中自行配置反向代理到这个地址，并配置 HTTPS。服务器部署采用环境变量管理 AI，修改 `.env` 后运行 `docker compose up -d --force-recreate`。
 
+使用可信 HTTPS 反向代理时，在 `.env` 设置 `TRUST_PROXY=true`，并让代理保留请求的 `Host`、设置 `X-Forwarded-Proto: https`，否则页面提交会被来源校验拒绝。后端端口应继续仅供本机代理访问。
+
 详见[部署说明](docs/DEPLOYMENT.md)。本仓库的 GitHub Actions 只运行检查与测试，不包含任何服务器凭据或自动部署目标。
 
 ## 隐私与使用边界
