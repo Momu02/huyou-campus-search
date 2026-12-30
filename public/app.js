@@ -122,7 +122,7 @@ function inputKey() {
 
 function resizeQuestion() {
   queryInput.style.height = "auto";
-  queryInput.style.height = `${Math.min(180, Math.max(56, queryInput.scrollHeight || 56))}px`;
+  queryInput.style.height = `${Math.min(180, Math.max(90, queryInput.scrollHeight || 90))}px`;
 }
 function rememberInputs() { state.inputKey = inputKey(); resizeQuestion(); }
 
@@ -987,8 +987,8 @@ async function runResearch(context, token, controller) {
   if (!hasAiConsent()) { $("landing").hidden = false; return; }
   if (!state.config?.ai?.enabled) {
     setMessage("当前 AI 尚未启用。本机运行可在设置中配置；公共部署需由部署者启用。", true);
-    openSettings(true);
-    $("landing").hidden = false;
+    updateAiAvailability();
+    $("landing").hidden = !state.data;
     return;
   }
   renderResearchProcess({ status: "planning", searches: [], progress: {} });
@@ -1265,13 +1265,18 @@ async function openSettings(wantAi = false, informationOnly = false) {
   const showAi = wantAi && !informationOnly;
   $("aiSettingsSection").hidden = !showAi;
   $("settings-title").textContent = showAi ? "AI 服务配置" : "使用帮助";
-  $("searchHelpSection").hidden = showAi;
   if (!dialog.open) dialog.showModal();
   if (!showAi || !state.config?.ai?.localSettings) return;
   if (!aiSettings.loaded && !aiSettings.loading) void loadAiSettings();
 }
-$("settingsButton").addEventListener("click", () => void openSettings());
-$("footerSettings").addEventListener("click", () => void openSettings(false, true));
+function toggleSearchHelp() {
+  const panel = $("searchHelpSection");
+  panel.hidden = !panel.hidden;
+  $("settingsButton").setAttribute("aria-expanded", String(!panel.hidden));
+  if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("settingsButton").addEventListener("click", toggleSearchHelp);
+$("footerSettings").addEventListener("click", toggleSearchHelp);
 $("configureAi").addEventListener("click", () => void openAiSetup());
 $("setupAiAction").addEventListener("click", () => void openAiSetup());
 [$("closeSettings"), $("settingsDone")].forEach((button) => button.addEventListener("click", () => { dialog.close(); queryInput.focus(); }));
@@ -1539,7 +1544,7 @@ $("cancelSearch").addEventListener("click", () => {
   if (state.researchSnapshot) renderResearchProcess({ ...state.researchSnapshot, status: "cancelled", stageLabel: "已停止" });
   setMessage("已停止搜索，可以修改问题后重试。");
 });
-$("helpConfigureAi").addEventListener("click", () => { dialog.close(); void openAiSetup(); });
+$("helpConfigureAi").addEventListener("click", () => void openAiSetup());
 $("sourceDemoButton").addEventListener("click", () => $("demoButton").click());
 $("changeCircle").addEventListener("click", () => {
   state.schoolSelection = null;

@@ -585,6 +585,23 @@ function serveStatic(res, pathname) {
       res.end("Not found");
       return;
     }
+    if (path.extname(filePath) === ".html") {
+      fs.readFile(filePath, "utf8", (readError, html) => {
+        if (readError) { res.writeHead(500); res.end("Unable to load page"); return; }
+        // Version assets by their contents. Shared caches may otherwise serve old
+        // CSS or JS alongside fresh HTML, breaking layout and search behavior.
+        const versioned = html.replace(/(href|src)="(\/[a-zA-Z0-9_-]+\.(?:css|js))"/gu, (original, attr, asset) => {
+          try {
+            const content = fs.readFileSync(path.join(PUBLIC_DIR, asset.slice(1)));
+            const version = createHash("sha256").update(content).digest("hex").slice(0, 16);
+            return `${attr}="${asset}?v=${version}"`;
+          } catch { return original; }
+        });
+        res.writeHead(200, { "Content-Type": MIME_TYPES[".html"], "Cache-Control": "no-store" });
+        res.end(versioned);
+      });
+      return;
+    }
     res.writeHead(200, {
       "Content-Type": MIME_TYPES[path.extname(filePath)] || "application/octet-stream",
       "Cache-Control": "no-cache",

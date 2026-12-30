@@ -229,3 +229,17 @@ test("configured AI still starts the research job and renders its final answer",
     assert.equal(fixture.ids.get("settingsDialog").open, false);
   } finally { fixture.cleanup(); }
 });
+
+
+test("help is shown inline and never blocks the search form", async () => {
+  const fixture = harness();
+  try {
+    fixture.ids.get("searchHelpSection").hidden = true;
+    await fixture.ids.get("settingsButton").emit("click");
+    assert.equal(fixture.ids.get("searchHelpSection").hidden, false);
+    assert.equal(fixture.ids.get("settingsDialog").open, false);
+    assert.equal(fixture.ids.get("searchButton").disabled, false);
+    await fixture.ids.get("settingsButton").emit("click");
+    assert.equal(fixture.ids.get("searchHelpSection").hidden, true);
+  } finally { fixture.cleanup(); }
+});

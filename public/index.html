@@ -12,7 +12,7 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="/" aria-label="校内首页"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 10h6a5 5 0 0 1 5 5v12a7 7 0 0 0-5-3H9V10Zm18 0h-3a4 4 0 0 0-4 4v13a7 7 0 0 1 5-3h2V10Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/></svg><span>校内</span><span class="brand-caption">校园信息搜索</span></a>
-      <div class="header-tools"><span id="environmentStatus" class="local-status" hidden>校园搜索</span><button id="settingsButton" class="plain-button settings-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg>帮助</button></div>
+      <div class="header-tools"><span id="environmentStatus" class="local-status" hidden>校园搜索</span><button id="settingsButton" class="plain-button settings-button" type="button" aria-controls="searchHelpSection" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg>帮助</button></div>
     </div>
   </header>
 
@@ -85,6 +85,14 @@
         </details>
       </form>
     </section>
+
+      <section id="searchHelpSection" class="search-help inline-help" hidden aria-label="搜索帮助">
+        <h3>直接搜索，无需登录</h3>
+        <p>填写学校全称，输入问题，点击「搜索」。如有多个校园圈，选择对应的圈子即可继续。原帖、评论片段与来源会一起展示。</p>
+        <h3>需要更完整的分析？</h3>
+        <p>选择「AI 研究」。AI 不可用时会先展示免费搜索结果，不影响你查看资料。</p>
+        <button id="helpConfigureAi" class="button button-secondary" type="button">查看 AI 使用条件</button>
+      </section>
 
     <section id="landing" class="landing" aria-label="常搜问题">
       <div class="landing-heading"><h2>试试这些问题</h2><button id="demoButton" class="text-button" type="button">体验示例 <span aria-hidden="true">↗</span></button></div>
@@ -205,13 +213,6 @@
       <button id="closeSettings" class="close-button" type="button" aria-label="关闭设置">×</button>
     </div>
     <div class="dialog-content">
-      <section id="searchHelpSection" class="search-help">
-        <h3>直接搜索，无需登录</h3>
-        <p>填写学校全称，输入问题，点击「搜索」。如有多个校园圈，选择对应的圈子即可继续。原帖、评论片段与来源会一起展示。</p>
-        <h3>需要更完整的分析？</h3>
-        <p>选择「AI 研究」。AI 不可用时会先展示免费搜索结果，不影响你查看资料。</p>
-        <button id="helpConfigureAi" class="button button-secondary" type="button">查看 AI 使用条件</button>
-      </section>
       <section id="aiSettingsSection" class="ai-settings-section" aria-labelledby="ai-settings-title" hidden>
         <h3 id="ai-settings-title">AI 服务</h3>
         <p id="configDescription">正在读取配置…</p>

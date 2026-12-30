@@ -8,6 +8,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const instances = [];
@@ -63,6 +64,19 @@ after(async () => {
 function post(base, route, data, headers = {}) {
   return fetch(base + route, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(data) });
 }
+
+test("HTML uses the content hash of each CSS and script so shared caches cannot mix releases", async () => {
+  const response = await fetch(local);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const assets = [...(await response.text()).matchAll(/(?:href|src)="(\/[\w-]+\.(?:css|js))\?v=([a-f0-9]{16})"/gu)];
+  assert.ok(assets.some(match => match[1] === "/style.css"));
+  assert.ok(assets.some(match => match[1] === "/app.js"));
+  for (const [, pathname, version] of assets) {
+    const asset = await fetch(`${local}${pathname}?v=${version}`);
+    assert.equal(asset.status, 200);
+    assert.equal(createHash("sha256").update(Buffer.from(await asset.arrayBuffer())).digest("hex").slice(0, 16), version);
+  }
+});
 
 test("fresh public install offers an offline demo and clear upstream setup without creating an account", async () => {
   const config = await (await fetch(local + "/api/config")).json();

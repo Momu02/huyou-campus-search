@@ -430,3 +430,17 @@ svg { display: block; }
 .field-query textarea::placeholder { color:#727b8a; opacity:1; }
 .field-query textarea:focus { border-color:var(--link); }
 @media (max-width:720px) { .search-fields { grid-template-columns:minmax(0,1fr); gap:10px; } .field-query textarea, .has-results .field-query textarea, .is-searching .field-query textarea { font-size:16px; } .search-fields .button { width:100%; min-height:46px; } }
+
+/* A prominent, readable search field on both desktop and mobile. */
+.field-query { display:block; width:100%; min-width:0; }
+.field-query textarea, .has-results .field-query textarea, .is-searching .field-query textarea {
+ width:100%; min-height:86px; padding:17px 18px; font-size:20px; line-height:1.55; border:1px solid #aeb8c9; border-radius:10px;
+}
+.inline-help { margin-top:18px; padding:20px 24px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.inline-help h3 { margin:0 0 6px; font-size:17px; }
+.inline-help p { margin:0 0 14px; font-size:15px; color:var(--muted); }
+.inline-help .button { min-height:40px; font-size:14px; }
+@media (max-width:720px) {
+ .field-query textarea, .has-results .field-query textarea, .is-searching .field-query textarea { min-height:90px; font-size:17px; padding:15px; }
+ .inline-help { padding:16px; }
+}
