@@ -13,7 +13,7 @@ const state = {
   researchJobId: null, researchSnapshot: null,
   demo: false, realDraft: null, restoreContext: null,
   current: null, data: null, answer: null, sources: [], baseWarnings: [],
-  locationKey: "", inputKey: "", researchPartialKey: "",
+  locationKey: "", inputKey: "", researchPartialKey: "", aiFallback: null,
 };
 const aiSettings = { baseline: null, loaded: false, busy: false, loading: false, requestId: 0 };
 const AI_DEFAULTS = {
@@ -54,6 +54,7 @@ function setMessage(text = "", isError = false) {
   $("message").textContent = text;
   $("message").hidden = !text;
   $("message").classList.toggle("error", isError);
+  $("searchErrorActions").hidden = !text || !isError;
 }
 
 function warnings(extra = "") {
@@ -64,6 +65,7 @@ function loading(active) {
   document.body.classList.toggle("is-searching", active);
   $("loadingSection").hidden = !active || (aiInput.checked && !state.demo);
   searchButton.disabled = active;
+  $("cancelSearch").hidden = !active;
   searchButton.firstElementChild.textContent = active ? (aiInput.checked && !state.demo ? "分析中…" : "搜索中…") : aiInput.checked && !state.demo ? "开始分析" : "搜索";
   form.setAttribute("aria-busy", String(active));
 }
@@ -103,8 +105,14 @@ function invalidateInputs() {
   rememberInputs();
   cancelRequests();
   state.restoreContext = null;
-  clearResults();
+  state.aiFallback = null;
+  stopPendingResearchPresentation("问题已修改，原有来源仍可查看。");
+  if (state.researchSnapshot && !["complete", "failed", "cancelled"].includes(state.researchSnapshot.status)) {
+    renderResearchProcess({ ...state.researchSnapshot, status: "cancelled", stageLabel: "分析已停止" });
+  }
+  $("resultStaleNotice").hidden = !state.data;
   setMessage("");
+  updateAiAvailability();
 }
 
 function inputKey() {
@@ -112,7 +120,11 @@ function inputKey() {
   return JSON.stringify([fields.school, fields.query, fields.type, fields.mode, fields.demo]);
 }
 
-function rememberInputs() { state.inputKey = inputKey(); }
+function resizeQuestion() {
+  queryInput.style.height = "auto";
+  queryInput.style.height = `${Math.min(180, Math.max(56, queryInput.scrollHeight || 56))}px`;
+}
+function rememberInputs() { state.inputKey = inputKey(); resizeQuestion(); }
 
 function invalidateChangedInputs() {
   const next = inputKey();
@@ -130,7 +142,18 @@ function setDemo(enabled) {
 }
 
 function currentFields() {
-  return { school: schoolInput.value.trim(), query: queryInput.value.trim(), type: typeSelect.value, page: 1, circleId: "", circleName: "", demo: state.demo, mode: aiInput.checked ? "research" : "keyword" };
+  const school = schoolInput.value.trim();
+  const selected = state.schoolSelection || state.current || state.restoreContext;
+  const sameSchool = selected?.school === school;
+  return { school, query: queryInput.value.trim(), type: typeSelect.value, page: 1, circleId: sameSchool ? selected.circleId || "" : "", circleName: sameSchool ? selected.circleName || "" : "", demo: state.demo, mode: aiInput.checked ? "research" : "keyword" };
+}
+
+function savedSchool() {
+  try {
+    const value = JSON.parse(localStorage.getItem("campus-search:school:v1") || "null");
+    if (typeof value?.school === "string" && value.school.length <= 80 && /^\d{1,30}$/.test(value.circleId) && typeof value.circleName === "string" && value.circleName.length <= 80) return value;
+  } catch { /* Browser storage is optional. */ }
+  return null;
 }
 
 function buildParams(context) {
@@ -153,7 +176,8 @@ function restoreUrl() {
   clearResults(true);
   const params = new URLSearchParams(location.search);
   const demo = params.get("demo") === "1";
-  schoolInput.value = demo ? "示例大学" : (params.get("school") || "").slice(0, 80);
+  state.schoolSelection = savedSchool();
+  schoolInput.value = demo ? "示例大学" : (params.get("school") || state.schoolSelection?.school || "").slice(0, 80);
   queryInput.value = (params.get("q") || "").slice(0, 500);
   aiInput.checked = params.get("mode") === "research";
   keywordInput.checked = !aiInput.checked;
@@ -165,6 +189,10 @@ function restoreUrl() {
   state.restoreContext = { ...currentFields(), page, circleId, circleName: (params.get("circleName") || "").slice(0, 80) };
   rememberInputs();
   setMessage("");
+  if (state.restoreContext.query && (state.restoreContext.school || state.restoreContext.circleId)) {
+    if (state.restoreContext.mode === "research" && !demo) setMessage("问题已恢复。点击开始分析使用 AI，或切换免费搜索查看原帖。");
+    else void runSearch({ ...state.restoreContext });
+  }
 }
 
 async function requestJson(url, { signal, ...options } = {}, timeout = 55000) {
@@ -186,7 +214,7 @@ async function requestJson(url, { signal, ...options } = {}, timeout = 55000) {
     return data;
   } catch (error) {
     if (timedOut) throw new Error("请求超时，请稍后重试。");
-    if (error.name === "TypeError") throw new Error("无法连接本地服务，请确认服务正在运行后重试。");
+    if (error.name === "TypeError") throw new Error("无法连接搜索服务，请检查网络后重试。");
     throw error;
   } finally {
     clearTimeout(timer);
@@ -762,7 +790,14 @@ function renderResults(data, context, { preserveView = false, researchSnapshot =
   const scrollPosition = preserveView ? { x: window.scrollX, y: window.scrollY } : null;
   document.body.classList.add("has-results");
   state.data = data;
+  $("resultStaleNotice").hidden = true;
   state.current = { ...context, page: Number(data.page) || context.page, circleId: data.circle?.circleId || context.circleId, circleName: data.circle?.name || context.circleName };
+  if (!context.demo && /^\d{1,30}$/.test(String(state.current.circleId || ""))) {
+    state.schoolSelection = { school: context.school, circleId: state.current.circleId, circleName: state.current.circleName };
+    try { localStorage.setItem("campus-search:school:v1", JSON.stringify(state.schoolSelection)); } catch { /* Search works without storage. */ }
+  }
+  $("selectedCircle").hidden = !state.current.circleId || Boolean(context.demo);
+  $("selectedCircleName").textContent = state.current.circleName || "已选校园圈";
   state.sources = normalizeSources(data);
   $("landing").hidden = true;
   $("circlePicker").hidden = true;
@@ -798,12 +833,13 @@ function renderResults(data, context, { preserveView = false, researchSnapshot =
 function renderCirclePicker(data, context) {
   document.body.classList.add("has-selection");
   $("circlePicker").hidden = false;
+  $("selectedCircle").hidden = true;
   $("resultSection").hidden = true;
   $("landing").hidden = true;
   $("circleOptions").replaceChildren();
   const circles = Array.isArray(data.circles) ? data.circles : [];
   $("circle-picker-title").textContent = circles.length ? "选择学校圈子" : "没有找到学校圈子";
-  $("circlePicker").querySelector(".section-copy").textContent = circles.length ? "找到以下匹配项，选择后继续搜索。" : "试试学校全称，或为这所学校补充本地知识资料。";
+  $("circlePicker").querySelector(".section-copy").textContent = circles.length ? "选择对应校园圈，本次搜索会自动继续。选好后，下次无需重复选择。" : "试试学校全称，或为这所学校补充本地知识资料。";
   if (!circles.length) {
     const empty = node("div", "empty-state");
     empty.style.gridColumn = "1 / -1";
@@ -827,18 +863,55 @@ function renderCirclePicker(data, context) {
   saveUrl(context);
 }
 
+function aiReadiness() {
+  const config = state.config;
+  if (!config) return { kind: "retry", title: "暂时无法检测 AI 状态", text: "免费搜索仍可使用，可以稍后重试 AI 状态检测。", action: "重新检测" };
+  const account = config.account;
+  if (account?.enabled && !account.user) return { kind: "account", title: "登录后可启用 AI", text: "免费搜索无需登录。登录后可配置自己的 API，或使用已开通的平台 AI。", action: "登录使用 AI" };
+  if (account?.enabled && aiSource() === "platform" && !account.user?.isMember) return { kind: "account", title: "平台 AI 需要有效会员", text: "可在账户中管理会员，或切换为自己的 API；免费搜索始终开放。", action: "账户与 API" };
+  if (account?.enabled && aiSource() === "platform" && (account.platformEnabled === false || account.user?.platformAccess === false || (Number.isFinite(account.user?.credits) && account.user.credits <= 0))) {
+    return { kind: "account", title: "平台 AI 暂不可用", text: "平台服务、权限或可用次数不足。可以在账户中切换自己的 API，当前仍可免费搜索原帖。", action: "账户与 API" };
+  }
+  if (!config.ai?.enabled) {
+    const managed = config.ai?.managed || config.ai?.localSettings === false;
+    return { kind: managed ? "managed" : "configure", title: "AI 服务尚未配置", text: managed ? "此站点暂未启用 AI。仍可免费搜索相关原帖，部署者可在服务端配置模型。" : "先免费查找相关内容；配置接口地址、模型和密钥后，就能使用 AI 分析。", action: managed ? "查看配置说明" : "配置 AI 服务" };
+  }
+  return null;
+}
+
+function updateAiAvailability() {
+  const readiness = aiReadiness();
+  const showNotice = !state.demo && Boolean(readiness) && (aiInput.checked || Boolean(state.aiFallback));
+  $("aiSetupNotice").hidden = !showNotice;
+  if (showNotice) {
+    $("aiSetupTitle").textContent = state.aiFallback ? "已切换免费搜索" : readiness.title;
+    $("aiSetupText").textContent = readiness.text;
+    $("setupAiAction").textContent = readiness.action;
+  }
+  $("configureAi").hidden = state.demo;
+  $("aiStatus").textContent = readiness?.action || (state.config?.ai?.managed ? "AI 已就绪 · 服务信息" : "AI 已就绪 · 设置");
+}
+
+async function openAiSetup() {
+  const readiness = aiReadiness();
+  if (readiness?.kind === "retry") { await loadConfig(); updateAiAvailability(); return; }
+  if (readiness?.kind === "account") { window.campusAccount?.open(); return; }
+  void openSettings(true);
+}
+
 function updateSearchMode() {
   const research = aiInput.checked && !state.demo;
-  $("modeDescription").textContent = state.demo ? "虚构示例，仅演示搜索和来源展示，不调用 AI。" : research ? "理解问题，多路检索，综合来源给出结论。" : "匹配近义表达与相关原帖，无需等待 AI。";
+  $("modeDescription").textContent = state.demo ? "虚构示例，不调用真实搜索接口或 AI。" : research ? "AI 将检索多个相关方向，并给出带来源的分析。" : "免费搜索相关原帖，无需登录，也不消耗 AI 额度。";
   $("aiPrivacy").hidden = !research || !state.config?.ai?.enabled;
-  $("aiConsentRow").hidden = !research;
-  queryInput.maxLength = research ? 500 : 100;
+  $("aiConsentRow").hidden = !research || !state.config?.ai?.enabled;
+  queryInput.maxLength = 500;
   if (!document.body.classList.contains("is-searching")) searchButton.firstElementChild.textContent = research ? "开始分析" : "搜索";
+  updateAiAvailability();
 }
 
 function hasAiConsent() {
   if ($("aiConsent").checked) return true;
-  setMessage("请先阅读并勾选 AI 数据处理说明，再开始分析。", true);
+  setMessage("请先勾选 AI 数据处理说明；也可以直接使用免费搜索。", true);
   $("aiConsent").focus();
   return false;
 }
@@ -1002,7 +1075,7 @@ async function retryResearchAnalysis() {
     if (state.researchSnapshot?.status !== "failed") renderResearchProcess({ ...previous, status: "failed", stageLabel: "重试分析未完成", error: error.message });
     if (state.data?.answer?.fallback) warnings();
     else setMessage(error.message || "重试分析未完成，已保留原有资料。", true);
-    if (error.code === "AI_NOT_CONFIGURED") openSettings();
+    if (error.code === "AI_NOT_CONFIGURED") updateAiAvailability();
   } finally {
     if (token === state.token && state.controller === controller) { loading(false); state.controller = null; }
   }
@@ -1011,16 +1084,33 @@ async function retryResearchAnalysis() {
 async function runSearch(context = currentFields()) {
   context = { ...context };
   rememberInputs();
-  if (!context.school && !context.circleId) { setMessage("先告诉我们你的学校，再开始找答案。", true); schoolInput.focus(); return; }
-  if (!context.query) { setMessage("输入想了解的关键词或校园问题。", true); queryInput.focus(); return; }
-  const research = context.mode !== "keyword" && !context.demo;
-  if (!research && context.query.length > 100) { setMessage("关键词搜索最多输入 100 字；较长的问题请使用 AI 检索与分析。", true); queryInput.focus(); return; }
+  if (!context.school && !context.circleId) { setMessage("请输入学校全称。", true); schoolInput.focus(); return; }
+  if (!context.query) { setMessage("输入你想了解的问题或关键词。", true); queryInput.focus(); return; }
+  if (context.query.length > 500) { setMessage("问题最多输入 500 字，请精简后再搜索。", true); queryInput.focus(); return; }
+  let research = context.mode === "research" && !context.demo;
+  if (research) {
+    const intentToken = state.token;
+    if (!state.config) await loadConfig();
+    if (state.token !== intentToken) return;
+    const readiness = aiReadiness();
+    if (readiness) {
+      state.aiFallback = readiness;
+      context.mode = "keyword";
+      research = false;
+      keywordInput.checked = true;
+      aiInput.checked = false;
+      updateSearchMode();
+    }
+  }
   cancelRequests();
   const token = state.token;
   const controller = new AbortController();
   state.controller = controller;
   state.restoreContext = null;
-  clearResults();
+  $("circlePicker").hidden = true;
+  $("researchSection").hidden = true;
+  state.researchSnapshot = null;
+  state.researchPartialKey = "";
   $("landing").hidden = true;
   loading(true);
   setMessage("");
@@ -1042,7 +1132,7 @@ async function runSearch(context = currentFields()) {
       stopPendingResearchPresentation(error.message || "补充分析未完成，来源已保留。");
       if (state.researchSnapshot && !["failed", "cancelled"].includes(state.researchSnapshot.status)) renderResearchProcess({ ...state.researchSnapshot, status: "failed", stageLabel: "本次分析未完成", error: error.message });
       if (state.data?.answer?.fallback) warnings();
-    if (error.code === "AI_NOT_CONFIGURED") openSettings();
+      updateAiAvailability();
     }
   } finally {
     if (token === state.token) { loading(false); state.controller = null; }
@@ -1084,6 +1174,11 @@ async function loadMoreResults() {
 form.addEventListener("submit", (event) => { event.preventDefault(); runSearch(state.restoreContext || currentFields()); });
 schoolInput.addEventListener("input", invalidateChangedInputs);
 queryInput.addEventListener("input", invalidateChangedInputs);
+queryInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+    event.preventDefault(); form.requestSubmit();
+  }
+});
 typeSelect.addEventListener("change", invalidateChangedInputs);
 window.addEventListener("popstate", () => {
   // Browsers also emit popstate for in-page anchors. Keep the current answer
@@ -1167,17 +1262,19 @@ $("copyAnswer").addEventListener("click", async () => {
 const dialog = $("settingsDialog");
 async function openSettings(wantAi = false, informationOnly = false) {
   if (!state.config) await loadConfig();
-  const showAi = !informationOnly;
+  const showAi = wantAi && !informationOnly;
   $("aiSettingsSection").hidden = !showAi;
-  $("settings-title").textContent = showAi ? "AI 与使用设置" : "使用说明";
+  $("settings-title").textContent = showAi ? "AI 服务配置" : "使用帮助";
+  $("searchHelpSection").hidden = showAi;
   if (!dialog.open) dialog.showModal();
   if (!showAi || !state.config?.ai?.localSettings) return;
   if (!aiSettings.loaded && !aiSettings.loading) void loadAiSettings();
 }
 $("settingsButton").addEventListener("click", () => void openSettings());
 $("footerSettings").addEventListener("click", () => void openSettings(false, true));
-$("configureAi").addEventListener("click", () => void openSettings(true));
-[$("closeSettings"), $("settingsDone")].forEach((button) => button.addEventListener("click", () => dialog.close()));
+$("configureAi").addEventListener("click", () => void openAiSetup());
+$("setupAiAction").addEventListener("click", () => void openAiSetup());
+[$("closeSettings"), $("settingsDone")].forEach((button) => button.addEventListener("click", () => { dialog.close(); queryInput.focus(); }));
 dialog.addEventListener("click", (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 
 function settingsStatus(text = "", error = false) {
@@ -1392,8 +1489,8 @@ $("aiClearKey").addEventListener("change", () => { if ($("aiClearKey").checked) 
 
 function applyPublicConfig(config) {
   aiInput.disabled = false;
+  $("sourceSetupNotice").hidden = !config.upstream?.setupRequired;
   $("configureAi").hidden = false;
-  $("settingsButton").lastChild.textContent = config.ai?.localSettings ? "设置" : "说明";
   $("environmentStatus").textContent = config.upstream?.setupRequired ? "搜索源待配置" : config.deployment?.production ? "校园搜索" : "本地运行";
   $("environmentStatus").hidden = false;
   applyManagedSettings(!config.ai?.localSettings);
@@ -1431,6 +1528,26 @@ async function loadConfig() {
   }
 }
 
+
+$("retrySearch").addEventListener("click", () => form.requestSubmit());
+$("searchWithoutAi").addEventListener("click", () => {
+  keywordInput.checked = true; aiInput.checked = false; updateSearchMode();
+  void runSearch({ ...currentFields(), mode: "keyword" });
+});
+$("cancelSearch").addEventListener("click", () => {
+  cancelRequests(); stopPendingResearchPresentation("分析已停止，原有来源仍可查看。");
+  if (state.researchSnapshot) renderResearchProcess({ ...state.researchSnapshot, status: "cancelled", stageLabel: "已停止" });
+  setMessage("已停止搜索，可以修改问题后重试。");
+});
+$("helpConfigureAi").addEventListener("click", () => { dialog.close(); void openAiSetup(); });
+$("sourceDemoButton").addEventListener("click", () => $("demoButton").click());
+$("changeCircle").addEventListener("click", () => {
+  state.schoolSelection = null;
+  if (state.current) { state.current.circleId = ""; state.current.circleName = ""; }
+  state.restoreContext = null;
+  try { localStorage.removeItem("campus-search:school:v1"); } catch { /* Storage is optional. */ }
+  void runSearch({ ...currentFields(), circleId: "", circleName: "" });
+});
 
 restoreUrl();
 renderRecent();

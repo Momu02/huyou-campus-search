@@ -11,15 +11,16 @@
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="/" aria-label="校内首页"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 10h6a5 5 0 0 1 5 5v12a7 7 0 0 0-5-3H9V10Zm18 0h-3a4 4 0 0 0-4 4v13a7 7 0 0 1 5-3h2V10Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/></svg><span>校内</span><span class="brand-caption">校园研究手记</span></a>
-      <div class="header-tools"><span id="environmentStatus" class="local-status" hidden>校园搜索</span><button id="settingsButton" class="plain-button settings-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg>说明</button></div>
+      <a class="brand" href="/" aria-label="校内首页"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 10h6a5 5 0 0 1 5 5v12a7 7 0 0 0-5-3H9V10Zm18 0h-3a4 4 0 0 0-4 4v13a7 7 0 0 1 5-3h2V10Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/></svg><span>校内</span><span class="brand-caption">校园信息搜索</span></a>
+      <div class="header-tools"><span id="environmentStatus" class="local-status" hidden>校园搜索</span><button id="settingsButton" class="plain-button settings-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg>帮助</button></div>
     </div>
   </header>
 
   <main class="shell">
     <section id="homeIntro" class="hero">
-      <div class="hero-text"><p class="eyebrow"><span></span>你的校园研究助手</p><h1>校园里的疑问，<br /><em>问个明白。</em></h1><p class="hero-copy">换个说法，也能找到相关线索。<br />原始出处，一起呈现。</p></div>
-      <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 460 330" fill="none"><circle cx="253" cy="162" r="124" fill="#e5e8fa"/><circle cx="253" cy="162" r="149" stroke="#c2c6d9" stroke-dasharray="3 8"/><path d="m105 269 246-4M333 66l19-19m-5 24 17-5M92 133l-15-6" stroke="#2747e8" stroke-width="2"/><g transform="rotate(10 264 170)"><rect x="174" y="54" width="192" height="239" rx="5" fill="#d8d5cd"/><rect x="167" y="47" width="192" height="239" rx="5" fill="#fffefa" stroke="#17202d" stroke-width="1.5"/><path d="M190 82h143M190 95h86M190 231h142M190 244h107M190 257h126" stroke="#a0a3aa" stroke-width="2"/><path d="m200 159 63-38 63 38H200Z" fill="#2747e8"/><path d="M204 164h118m-108 4v45m25-45v45m25-45v45m25-45v45m25-45v45M201 216h126" stroke="#2747e8" stroke-width="5"/><circle cx="263" cy="145" r="7" fill="#fffefa"/></g><g transform="rotate(-12 130 219)"><rect x="53" y="184" width="158" height="94" rx="5" fill="#2747e8"/><path d="M73 207h59m-59 15h111m-111 15h92m-92 15h44" stroke="#fffefa" stroke-opacity=".8" stroke-width="3"/><circle cx="179" cy="207" r="8" stroke="#fffefa" stroke-width="2"/><path d="m185 213 6 6" stroke="#fffefa" stroke-width="2"/></g><path d="M379 200v28m-14-14h28M118 69v16m-8-8h16" stroke="#2747e8" stroke-width="2"/><circle cx="101" cy="159" r="5" fill="#17202d"/></svg></div>
+      <p class="eyebrow">课程 · 办事 · 校园生活</p>
+      <h1>校园里的事，<em>搜一下。</em></h1>
+      <p class="hero-copy">找到相关原帖，查看原始出处。需要时，再让 AI 帮你分析。</p>
     </section>
 
     <section class="search-panel" aria-labelledby="search-title">
@@ -28,15 +29,19 @@
         <span><strong>示例模式</strong> · 内容为虚构</span>
         <button id="exitDemo" class="plain-button" type="button">退出示例</button>
       </div>
+      <aside id="sourceSetupNotice" class="setup-notice" hidden>
+        <div><strong>此部署还未配置真实搜索源</strong><p>部署者需在服务端填写有权使用的上游配置。你可以先体验虚构示例。</p></div>
+        <button id="sourceDemoButton" class="button button-secondary" type="button">体验示例</button>
+      </aside>
       <form id="searchForm" class="search-form">
         <div class="search-context">
           <label class="field field-school">
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-6 9 6M5 10h14M6 11v8m6-8v8m6-8v8M3 20h18"/></svg><span class="sr-only">学校</span></span>
-            <input id="school" name="school" type="search" placeholder="学校全称" maxlength="80" autocomplete="off" required />
+            <input id="school" name="school" type="search" placeholder="输入学校全称" aria-label="学校全称" maxlength="80" autocomplete="off" required />
           </label>
           <div class="search-mode-row" role="group" aria-label="检索方式">
             <div class="search-modes">
-              <label><input id="keywordMode" type="radio" name="searchMode" value="keyword" checked /><span>模糊搜索</span></label>
+              <label><input id="keywordMode" type="radio" name="searchMode" value="keyword" checked /><span>免费搜索</span></label>
               <label><input id="aiEnabled" type="radio" name="searchMode" value="research" /><span><b aria-hidden="true">✦</b> AI 研究</span></label>
             </div>
             <button id="configureAi" class="plain-button" type="button" hidden><span id="aiStatus">检查 AI 配置中</span><span aria-hidden="true"> ↗</span></button>
@@ -45,12 +50,18 @@
         <div class="search-fields">
           <label class="field field-query">
             <span class="sr-only">想了解什么</span>
-            <input id="query" name="q" type="search" placeholder="例如：近代史选哪个老师，考核有什么区别？" maxlength="500" autocomplete="off" required />
+            <textarea id="query" name="q" placeholder="输入问题，例如：快递站几点关门？" maxlength="500" autocomplete="off" required rows="1" aria-label="想了解什么"></textarea>
           </label>
           <button id="searchButton" class="button button-primary" type="submit"><span>搜索</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         </div>
-        <div class="search-notes"><p id="modeDescription" class="mode-description">换个说法，查找相关内容与原始出处。</p><p id="aiPrivacy" class="ai-privacy" hidden>问题和相关内容将发送至已配置的 AI 服务。</p></div>
+        <div class="search-notes"><p id="modeDescription" class="mode-description">免费搜索相关原帖，无需登录，也不消耗 AI 额度。</p><p id="aiPrivacy" class="ai-privacy" hidden>问题和相关内容将发送至已配置的 AI 服务。</p></div>
         <label id="aiConsentRow" class="ai-consent" hidden><input id="aiConsent" type="checkbox" /><span>我同意将本次问题和相关检索材料发送至所配置的 AI 服务，已了解<a href="/about.html#ai-privacy" target="_blank" rel="noopener">数据处理说明</a>。</span></label>
+        <div id="selectedCircle" class="selected-circle" hidden><span>正在搜索：<strong id="selectedCircleName"></strong></span><button id="changeCircle" class="plain-button" type="button">更换校园圈</button></div>
+        <aside id="aiSetupNotice" class="setup-notice" hidden>
+          <div><strong id="aiSetupTitle"></strong><p id="aiSetupText"></p></div>
+          <button id="setupAiAction" class="button button-secondary" type="button">配置 AI</button>
+        </aside>
+        <button id="cancelSearch" class="plain-button cancel-search" type="button" hidden>停止本次搜索</button>
         <details id="searchOptions" class="search-options">
           <summary>筛选与记录</summary>
           <div class="search-options-content">
@@ -76,15 +87,17 @@
     </section>
 
     <section id="landing" class="landing" aria-label="常搜问题">
-      <div class="landing-heading"><h2>从一个好问题开始</h2><button id="demoButton" class="text-button" type="button">体验示例 <span aria-hidden="true">↗</span></button></div>
+      <div class="landing-heading"><h2>试试这些问题</h2><button id="demoButton" class="text-button" type="button">体验示例 <span aria-hidden="true">↗</span></button></div>
       <div class="quick-words">
-        <button type="button" data-word="近代史选哪个老师，考核有什么区别？"><span class="prompt-category">01 / 课程与选课</span><span class="prompt-title">近代史选哪个老师？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" data-word="图书馆几点闭馆？周末开放吗？"><span class="prompt-category">02 / 场馆与服务</span><span class="prompt-title">图书馆几点闭馆？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" data-word="校园网怎么连接？"><span class="prompt-category">03 / 校园生活</span><span class="prompt-title">校园网怎么连接？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-word="近代史选哪个老师，考核有什么区别？"><span class="prompt-category">课程与选课</span><span class="prompt-title">近代史选哪个老师？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-word="图书馆几点闭馆？周末开放吗？"><span class="prompt-category">场馆与服务</span><span class="prompt-title">图书馆几点闭馆？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-word="校园网怎么连接？"><span class="prompt-category">校园生活</span><span class="prompt-title">校园网怎么连接？</span><span class="prompt-arrow" aria-hidden="true">↗</span></button>
       </div>
     </section>
 
     <section id="message" class="message" hidden role="status" aria-live="polite"></section>
+    <div id="searchErrorActions" class="search-error-actions" hidden><button id="retrySearch" class="button button-secondary" type="button">重新搜索</button><button id="searchWithoutAi" class="plain-button" type="button">只搜索原帖</button></div>
+    <p id="resultStaleNotice" class="result-stale-notice" hidden>下方是上一次搜索的结果，点击搜索后更新。</p>
     <section id="loadingSection" class="loading-section" hidden aria-label="正在整理搜索结果" aria-live="polite">
       <div class="loading-head"><span class="spinner"></span><span id="loadingText">正在搜索…</span></div>
       <div class="skeleton-grid"><div class="skeleton-card"><i></i><i></i><i></i></div></div>
@@ -192,6 +205,13 @@
       <button id="closeSettings" class="close-button" type="button" aria-label="关闭设置">×</button>
     </div>
     <div class="dialog-content">
+      <section id="searchHelpSection" class="search-help">
+        <h3>直接搜索，无需登录</h3>
+        <p>填写学校全称，输入问题，点击「搜索」。如有多个校园圈，选择对应的圈子即可继续。原帖、评论片段与来源会一起展示。</p>
+        <h3>需要更完整的分析？</h3>
+        <p>选择「AI 研究」。AI 不可用时会先展示免费搜索结果，不影响你查看资料。</p>
+        <button id="helpConfigureAi" class="button button-secondary" type="button">查看 AI 使用条件</button>
+      </section>
       <section id="aiSettingsSection" class="ai-settings-section" aria-labelledby="ai-settings-title" hidden>
         <h3 id="ai-settings-title">AI 服务</h3>
         <p id="configDescription">正在读取配置…</p>
@@ -261,7 +281,7 @@
         <p>最近 6 次搜索保存在当前浏览器，可在搜索选项中清空。示例内容为虚构。</p>
       </details>
     </div>
-    <div class="dialog-footer"><button id="settingsDone" class="button button-primary" type="button">完成</button></div>
+    <div class="dialog-footer"><button id="settingsDone" class="button button-primary" type="button">返回搜索</button></div>
   </dialog>
   <script type="module" src="/app.js"></script>
   
